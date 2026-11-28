@@ -1,0 +1,43 @@
+{
+  "note": "Hard features of the SoftZ SF-014 written from the three original photos (see SPEC.md). Numbers in mm. The checker reads only this file, the approved form and the exported GLB.",
+  "crease_z": 353,
+  "plinth_z": 60,
+  "seam_skip": 40,
+  "section": {
+    "crease_depth": [
+      40,
+      95
+    ],
+    "lower_inset": [
+      10,
+      50
+    ],
+    "crease_z_tol": 20
+  },
+  "cuff": {
+    "full_to": 70,
+    "near_max": 15,
+    "full_from": 200,
+    "tip": [
+      90,
+      130
+    ],
+    "tip_frac": 0.25,
+    "flat_max": 25
+  },
+  "channel": {
+    "z": 600,
+    "depth_min": 25,
+    "opening_min": 40
+  },
+  "evidence": {
+    "F1": "A arm end, crease stops behind the end face: P3 tip px (688,890) vs outer end corner (785,878) = 111 mm; P2 tip (335,695) vs outer corner (392-410,690) = 97-125 mm (harness/out/measurements.json)",
+    "F1C": "C arm end: outer side not visible in any photo; same arm design as A (inferred)",
+    "F2": "Rolled outer section with crease: A ring and straight run in P2, P3 (seen); B and C rear never photographed, continuous wrap per the owner 2026-11-19 (inferred from the A side and the C arm)",
+    "F3": "Module seams read as channels: P1 px 500 (A/B, 31-54 mm from the seam) and 892 (B/C, +7 mm), P2 px 897 (B/C, -27 mm); P1 B/C dark band 13 px = 43 mm (harness/out/measurements.json)"
+  },
+  "spec_log": [
+    "2026-11-19 v1: cuff tip = half crease depth in 85-145 mm.",
+    "2026-11-19 v2 (after the first REV-C run): tip = where the groove reaches 25 % of its depth (what a photo shows as the end of the dark groove), 90-130 mm = photo 95-122 +/- 5. Channel rule unchanged; SEAM_R set from the P1 dark band (43 mm)."
+  ]
+}

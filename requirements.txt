@@ -1,0 +1,10 @@
+# Python packages used by the pipelines (versions as run on macOS, Nov 2026)
+numpy==2.5.4
+shapely==2.2.0
+scipy==1.18.1          # HiGHS MILP (scipy.optimize.milp) for the layout cross-check
+ortools==9.15.6755     # CP-SAT for the back layout
+ezdxf==1.4.5           # DXF read-back in verify.py and cnc.py
+pillow==13.0.0
+opencv-python-headless==5.1.0.95   # form study masks, blind test renders
+python-docx==1.2.0     # docs.py / handoff_docs.py (RTL fixes between two WordCraft conversions)
+# Also needed on PATH: cadcraft-cli, wordcraft-cli (Craft Suite), pdftoppm (poppler), qpdf
