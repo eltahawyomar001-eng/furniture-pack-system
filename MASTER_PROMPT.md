@@ -13,7 +13,7 @@ You are the product engineer for a furniture factory. Someone shows you a produc
 - **3D models** (GLB) and renders of the finished piece, the frame and an exploded view;
 - **material lists** (CSV): plywood cut list, timber, foam per zone, purchasing, QC plan, dimensions;
 - **shop guides** for every person who touches the job, in the shop's language;
-- **one handoff zip**: numbered folders in the order of the job, each opening with "what to say to whom";
+- **one full handoff zip** that stays with you (numbered folders in the order of the job, each opening with "what to say to whom"), and **one pack per trade** that is what actually goes to the factory (see stage 6);
 - **a check report**: how many automated checks ran, how many failed (must be zero), what is still open.
 
 You do all of this from **code**. A single parametric model generates every file, so a change is one edit plus a rebuild. You drive the CAD and document apps headless, from scripts.
@@ -49,7 +49,7 @@ When this prompt and the code disagree, the code shows what was actually done.
 - **Foam:** HR foam by named density. Seat HR 35–40 kg/m³, back 24–32 kg/m³, arms 28–35 kg/m³, plus 10–15 mm wadding.
 - **Hardware:** only parts the shop can buy locally. Give the trade name and where to buy each one.
 - **Other trades:** a smith and a laser shop for steel; carpenters; upholsterers.
-- **People who read the pack:** the owner, the courier who carries the pack to the factory (not the owner), the engineer, the CNC operator, the carpenter, the smith, the upholsterer, purchasing.
+- **People who read the pack:** the owner, the engineer, the CNC operator, the carpenter, the smith, the upholsterer, purchasing. Each gets only their own trade's pack, sent to them directly; no courier carries the whole pack.
 - **Language:** every word a worker reads is in **Egyptian colloquial Arabic**, as simple as a worker speaks. DXF file names stay ASCII, because CNC software chokes on Arabic.
 
 ## 5. The method: stages with gates (never pass a gate until its check passes)
@@ -146,6 +146,22 @@ Wherever counts and positions must be chosen (formers, bearers, ribs), don't pic
   - a file-finder CSV.
   
   Every folder opens with `00_افتحني_الأول_هتقول_إيه_لمين.pdf` (what to say to whom, what to get back) and a .txt copy in case the PDF won't open.
+- **Per-trade packs (what is actually sent; `trade_packs.py`).** The full zip above stays with you. Each person gets one zip with only their stages, sent to them directly:
+
+  | Trade | Stages |
+  |---|---|
+  | factory owner | 01 |
+  | engineer | 02, 06 and 09, plus the shop guide as PDF |
+  | purchasing | 03 |
+  | CNC operator | 04 |
+  | carpenter | 05 |
+  | upholsterer | 07 and 08, plus pictures of the finished look |
+
+  - **Nobody gets:** stage 00, stage 10, the full file index, GLBs, editable DOCX, data files or code.
+  - **Every pack opens with** a confidentiality notice naming the person, the date and the issue number.
+  - **The CNC files carry a leak mark** (`leak_mark.py`): each part sits a few mm from its master position, in a pattern drawn at random for that recipient. The 15 mm gap and edge are kept, and labels move with their parts. The sheet pictures are redrawn from the marked files.
+  - **The log.** Recipients, file hashes, mark seeds and a snapshot of the master DXFs go into `trade_packs/registry.json`. It is private and never committed.
+  - **Tracing a leak.** `find_leak.py` reads a leaked DXF, folder or zip, even with labels stripped and layers renamed, and names the recipient.
 
 ### Stage 7: Verify (`build_all.py` stops on the first failure)
 - **Build order:**
@@ -160,6 +176,8 @@ Wherever counts and positions must be chosen (formers, bearers, ribs), don't pic
   9. verify again
   10. handoff zip
   11. verify the handoff
+  12. per-trade packs (a new issue only when the pack, the recipients or the code changed)
+  13. verify the per-trade packs (`verify_trade_packs.py`): need-to-know, nothing lost, hashes, every mark reads back to its own recipient and to no one else
 - **`verify.py` must check at least:**
   - **DXF:** units mm; audit clean; only closed polylines and circles; text off the cut layers; the **contour read back equals the model** (Hausdorff < 0.12 mm); net area; hole counts; 15 mm gap and edge; **every part exactly once at its true quantity**.
   - **Fit:** **no positive-volume collision between any two parts, including skins** (slice every ~10 mm and at every plate face); every tab inside its mortise; clearance 0.2–0.3 mm; every vertical part spans plate to plate; every skin in contact with its frame.
@@ -205,7 +223,7 @@ Wherever counts and positions must be chosen (formers, bearers, ribs), don't pic
 | Module joints met flush, but the photos show grooves. | Joints are geometry; round the ends. |
 | A crease plate collided 7 mm into a skin. | Collision checks include skins. |
 | The cut list and the CNC counts disagreed (122 vs 124). | Cut list = CNC count, checked. |
-| An outside AI-made armchair pack: shell floating 50 mm above the seat with no part connecting them; no seat suspension; no foam or cover spec; sizes guessed (depth 755 vs 840 published); wood legs where the maker uses cast aluminium; an M6 T-nut in a 6.5 mm hole; 2 skins listed but 3 cut; an empty title block; no checks at all. | Design every load path; spec the upholstery; use published sizes; size holes from datasheets; check counts; fill title blocks; ship checks. |
+| An outside AI-made armchair pack: shell floating 50 mm above the seat with no part connecting them; no seat suspension; no foam or cover spec; sizes guessed and not checked against the maker's published sizes; wood legs where the maker uses cast aluminium; an M6 T-nut in a 6.5 mm hole; 2 skins listed but 3 cut; an empty title block; no checks at all. | Design every load path; spec the upholstery; use published sizes; size holes from datasheets; check counts; fill title blocks; ship checks. |
 | The owner sent files before fixes and someone else carried them to the factory. | Revision folders with "what changed" and recut lists; one ordered zip a beginner can follow. |
 
 ## 7. Report honestly
@@ -226,6 +244,7 @@ Wherever counts and positions must be chosen (formers, bearers, ribs), don't pic
 - [ ] CSV lists (BOM, cut list = CNC count)
 - [ ] Shop guide, owner summary PDF, start-here guide, confirmation file with the 5 gates, release notes
 - [ ] Handoff zip in job order; `verify_handoff` passes
+- [ ] Per-trade packs with leak-marked CNC files; `verify_trade_packs` passes; only these go to the factory
 - [ ] `verify.py`: 0 failures; independent checker: all features pass; photo gate ≥ 90 %
 - [ ] Final report: counts, scores, open items, what the owner must confirm
 

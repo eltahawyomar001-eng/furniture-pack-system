@@ -110,7 +110,35 @@ Inferred features (parts never photographed) are marked as such, and follow the 
 | 3D | `meshes.py`, `render_cpu.py` | Swept sections make the finished body. Exported as GLB (metres, y-up) with `extras.dimensions_mm` computed from the meshes, and rendered to previews: finished, rear and frame views. |
 | Lists | `model.py` export, `docs.py` | CSV files with a UTF-8 BOM so they open in Arabic Excel: cut list, timber, foam (per zone with density), purchasing, QC plan, dimensions, setting-out. |
 | Documents | `docs.py`, `handoff_docs.py` | HTML is converted with `wordcraft-cli convert x.html x_raw.docx`, then python-docx fixes RTL, page breaks and tables, then `wordcraft-cli convert x.docx x.pdf`. Documents: shop guide, owner summary, release notes ("what changed"), start-here guide, confirmation file. |
-| Handoff | `handoff.py`, `send_pack.py` | Numbered Arabic folders in the order of the job: `00_ابدأ_هنا…`, `01_اتفق_على_الشكل_مع_صاحب_الشغل`, `02_راجع_المقاسات_مع_المهندس`, `03_هات_الخامات`, `04_ودي_الخشب_للقص`, `05_النجار_يركب_الشاسيه`, `06_المهندس_يفحص`, `07_المنجد_عينة_بالقماش_الرخيص`, `08_بعد_الموافقة_كمل`, `09_راجع_واستلم`, `10_تفاصيل_للمهندس`. Each folder opens with "00_افتحني_الأول_هتقول_إيه_لمين.pdf" (what to say to whom) and a .txt copy in case the PDF won't open. A file finder CSV and one zip complete it. |
+| Handoff (stays with us) | `handoff.py`, `send_pack.py` | Numbered Arabic folders in the order of the job: `00_ابدأ_هنا…`, `01_اتفق_على_الشكل_مع_صاحب_الشغل`, `02_راجع_المقاسات_مع_المهندس`, `03_هات_الخامات`, `04_ودي_الخشب_للقص`, `05_النجار_يركب_الشاسيه`, `06_المهندس_يفحص`, `07_المنجد_عينة_بالقماش_الرخيص`, `08_بعد_الموافقة_كمل`, `09_راجع_واستلم`, `10_تفاصيل_للمهندس`. Each folder opens with "00_افتحني_الأول_هتقول_إيه_لمين.pdf" (what to say to whom) and a .txt copy in case the PDF won't open. A file finder CSV and one zip complete it. |
+
+**Per-trade packs (`trade_packs.py`, `leak_mark.py`, `verify_trade_packs.py`, `find_leak.py`).** The full handoff stays with us. Each person at the factory gets one zip with only their trade's stages, sent to them directly:
+
+| Trade | Stages |
+|---|---|
+| factory owner | 01 |
+| engineer | 02, 06 and 09, plus the shop guide as PDF |
+| purchasing | 03 |
+| CNC operator | 04 |
+| carpenter | 05; told the shop guide is with the engineer |
+| upholsterer | 07 and 08, plus finished-look pictures |
+
+- **Nobody gets:** stage 00 or 10, GLBs, editable DOCX, data files, code or the full index.
+- **The confidentiality notice:** each pack opens with one naming the person, the date and the issue.
+- **The leak mark on the CNC files.**
+  - Each part moves a few mm (one of 9 symbols, 4 mm steps), drawn at random per recipient, where the 15 mm gap and edge allow. Labels and bend arrows move with the part.
+  - The sheet pictures are redrawn in CADCraft from the marked files.
+  - On SF-014, 121 of 143 parts can carry it.
+  - **Tests:**
+    - one leaked sheet with labels stripped and every layer renamed was traced to the right one of two shops: 22 of 22 parts against 19 %;
+    - a whole pack matched 120 of 120 parts.
+- **The private log.** `trade_packs/registry.json` holds the recipients, file hashes, seeds and symbols, plus snapshots of the master DXFs. Never commit it.
+- **New issues.** A new issue is made only when the pack, the recipients or the code change.
+- **Verify** has about 560 checks. Planted faults were each caught: a file changed after packing, a log that disagrees with the mark, engineering files leaking to the carpenter, and a trade left out.
+- **Limits:**
+  - re-nesting the sheet removes the mark;
+  - two recipients pooling their files are both named;
+  - a copy redrawn from a finished piece carries no mark.
 
 ## 6. Verification: the build stops on any failure
 - **`build_all.py` order:**
@@ -126,6 +154,8 @@ Inferred features (parts never photographed) are marked as such, and follow the 
   10. docs again
   11. send_pack
   12. verify_handoff
+  13. trade_packs
+  14. verify_trade_packs
 - **`verify.py`, about 2300 checks on SF-014:**
   - **DXF:** units are mm; database audit; only closed LWPOLYLINE or CIRCLE; text off the machining layers; read-back equals the model; hole counts; net area; 15 mm gap and edge; every part exactly once at its true quantity.
   - **Fit:** no positive-volume collision between any parts and skins (sliced every 9.5 mm and at every plate face); every tab in its mortise; 0.25 mm clearance; vertical parts span plate to plate; skins in contact with the frame.

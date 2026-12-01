@@ -26,6 +26,10 @@ def main():
     run('docs.py', RUNTIME if RUNTIME.exists() else None)
     run('send_pack.py')
     run('verify_handoff.py')
+    # the full handoff above stays with us; each person at the factory gets only their trade's pack,
+    # with leak-marked cut files (a new issue only when the pack, the recipients or this code changed)
+    run('trade_packs.py')
+    run('verify_trade_packs.py')
 
 
 if __name__ == '__main__':

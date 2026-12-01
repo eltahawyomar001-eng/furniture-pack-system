@@ -1,0 +1,11 @@
+{
+ "note": "Who gets a per-trade pack. Replace each role name with the real person's name (Arabic letters only; it goes into the folder and the confidentiality notice). Add a second entry with the same trade for a second CNC shop or a second carpenter: they get separate, separately marked packs. Changing this file makes the next trade_packs.py run a new issue.",
+ "recipients": [
+  {"id": "factory_owner", "name": "صاحب المصنع", "trade": "factory_owner"},
+  {"id": "engineer", "name": "مهندس المصنع", "trade": "engineer"},
+  {"id": "purchasing", "name": "مسؤول المشتريات", "trade": "purchasing"},
+  {"id": "cnc_1", "name": "مشغل ماكينة القص", "trade": "cnc"},
+  {"id": "carpenter", "name": "النجار", "trade": "carpenter"},
+  {"id": "upholsterer", "name": "المنجد", "trade": "upholsterer"}
+ ]
+}

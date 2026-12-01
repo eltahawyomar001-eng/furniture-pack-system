@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 build/
 *.pkl
+
+# per-trade packs: recipients, seeds and every issued pack. Private evidence for leak tracing; back it up, never commit it.
+trade_packs/

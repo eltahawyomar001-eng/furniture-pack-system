@@ -55,6 +55,9 @@ Paths are relative to `pipelines/`. SOFA = `curved-sofa-SF014`, SWIVEL = `swivel
 | C10 | Design the joint that carries the load (back to seat, arm to seat), and the seat suspension, and list their hardware. | Outside pack X1, X2 | none | Engineering |
 | C11 | Size hardware holes from the part's datasheet (an M6 T-nut barrel needs about 8 mm). | Outside pack X6 | none | CNC |
 | C12 | Strength against a seating standard (EN 1728 / EN 12520 load cases; BIFMA X5.4 for lounge seating). | Never done. The swivel chairs had a manual tip test at gate 4 (60 kg on the seat edge, 25 kg on the wing tip). | none | Sample |
+| C13 | Send each trade only its own stages, directly, never the full pack. No GLB, editable DOCX, data files or code leave us. | Edge plan 2026-12-01: the factory held every pack, including GLBs and editable guides. A red-team copier with the public repo rebuilt the method in about 2 h 20 min. | `verify_trade_packs.py` (need-to-know, nothing lost) | Handoff |
+| C14 | Mark each recipient's CNC files with their own nesting pattern and log it privately. Trace leaks with `find_leak.py`. | Edge plan 2026-12-01 (Law 82/2002 Art 57 needs access limited and recorded) | `verify_trade_packs.py` (the mark reads back to its own recipient only; 15 mm gap and edge kept) | Handoff |
+| C15 | Never write answer-key or reference numbers (a maker's published sizes used to judge a pack) into a shared file. | Red-team run 2026-12-01: `outsider_aston_pack_defects.md` quoted 2 of the 6 hidden Aston numbers, and the copier used them. | none | Research |
 
 ## D. Open items (not settled)
 - **Which pack the leather chair was built from.** The owner says BLC; the photo of the built chair matches the reference instead. See B5.
