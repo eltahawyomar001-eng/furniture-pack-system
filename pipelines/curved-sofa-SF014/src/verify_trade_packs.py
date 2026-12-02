@@ -110,7 +110,8 @@ def main():
         best_other = max((v[0] / v[1] for v in tot.values() if v[1]), default=0)
         ck('the whole CNC pack traces to its recipient and no one else', mine[0] == mine[1] and best_other < 0.9,
            f"{r['id']}: own {mine[0]:.0f}/{mine[1]}, best other {best_other:.2f}")
-    stage_files = {str(p.relative_to(full)) for s in range(1, 10) for p in (full / FOLDERS[s]).rglob('*') if p.is_file()}
+    # as_posix: plan() records forward-slash paths; on Windows str() would give backslashes (Windows port fix)
+    stage_files = {p.relative_to(full).as_posix() for s in range(1, 10) for p in (full / FOLDERS[s]).rglob('*') if p.is_file()}
     ck('together the packs carry every file of stages 01 to 09', stage_files <= covered, sorted(stage_files - covered)[:5])
     bad = [c for c in checks if not c['ok']]
     (OUT / 'verification.json').write_text(json.dumps(dict(issue=issue['issue'], passed=len(checks) - len(bad), failed=len(bad), checks=checks), ensure_ascii=False, indent=1))

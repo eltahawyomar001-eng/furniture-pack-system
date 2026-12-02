@@ -40,6 +40,15 @@ def _anchor(e):
         return Point(e.dxf.insert[0], e.dxf.insert[1])
     if t == 'LINE':
         return Point(e.dxf.start[0], e.dxf.start[1])
+    if t == 'CIRCLE':
+        return Point(e.dxf.center[0], e.dxf.center[1])
+    if t in ('LWPOLYLINE', 'POLYLINE'):
+        # ODN fix: a pocket that runs out to its part's edge has every vertex ON the part's boundary, so the first
+        # vertex is not inside the part and the pocket was left behind when the part moved. An interior point is.
+        try:
+            return _poly(e).representative_point()
+        except Exception:
+            pass
     try:
         v = next(iter(zpath.make_path(e).flattening(1.0)))
         return Point(v.x, v.y)
@@ -69,6 +78,13 @@ def parts(doc, cut_layers=None):
     for e in msp:
         if id(e) in owned or e.dxftype() in ('LWPOLYLINE', 'POLYLINE', 'CIRCLE') and is_cut(e):
             continue
+        if e.dxftype() in ('LWPOLYLINE', 'POLYLINE'):
+            try:                                   # the sheet's own outline belongs to no part (ODN fix: with interior
+                b = _poly(e).bounds                # anchors its centre point was claimed by whichever part covered it)
+                if abs(b[2] - b[0] - SHEET[0]) < 2 and abs(b[3] - b[1] - SHEET[1]) < 2:
+                    continue
+            except Exception:
+                pass
         a = _anchor(e)
         if a is None:
             continue

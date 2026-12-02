@@ -19,18 +19,20 @@ def dxfs(path):
         with zipfile.ZipFile(p) as z:
             z.extractall(d)
         p = d
-    return [p] if p.is_file() else sorted(p.rglob('*.dxf')) + sorted(p.rglob('*.DXF'))
+    # dedupe: on Windows '*.dxf' and '*.DXF' match the same files, which counted every sheet twice (Windows port fix)
+    return [p] if p.is_file() else sorted({q.resolve() for q in list(p.rglob('*.dxf')) + list(p.rglob('*.DXF'))})
 
 
 def which_master(leaked, masters):
-    """The master sheet with the same parts (by area), if any."""
+    """EVERY master sheet with the same parts (by area). ODN fix: re-issues keep the same part shapes, so stopping at
+    the first match compared the leak with an older issue's recipients only."""
     L = sorted(round(g['poly'].area) for g in LM.parts(ezdxf.readfile(leaked), None))
-    best = None
+    hits = []
     for m in masters:
         A = sorted(round(g['poly'].area) for g in LM.parts(ezdxf.readfile(m), LM.CUT))
         if len(A) == len(L) and all(abs(a - b) <= max(2, 1e-4 * a) for a, b in zip(A, L)):
-            best = m; break
-    return best
+            hits.append(m)
+    return hits
 
 
 def main(path):
@@ -38,23 +40,24 @@ def main(path):
     masters = sorted((OUT / 'masters').rglob('*.dxf'))
     tally = {}
     for f in dxfs(path):
-        m = which_master(f, masters)
-        if not m:
+        hits = which_master(f, masters)
+        if not hits:
             print('no master matches', f.name); continue
-        seen = LM.observe(m, f)
-        mdir = str(m.parent.relative_to(OUT))
-        print(f'{f.name}: matches {m.parent.name}/{m.name}')
-        for i in reg['issues']:
-            if i['masters'] != mdir:
-                continue
-            for r in i['recipients']:
-                mk = r['marks'].get(m.name)
-                if not mk:
+        print(f'{f.name}: matches ' + ', '.join(f'{m.parent.name}/{m.name}' for m in hits))
+        for m in hits:
+            seen = LM.observe(m, f)
+            mdir = m.parent.relative_to(OUT).as_posix()      # registry stores forward slashes (Windows port fix)
+            for i in reg['issues']:
+                if i['masters'] != mdir:
                     continue
-                s, n = LM.score(seen, mk['used'], mk['options'])
-                chance = prod(1 / o for a, o in zip(seen, mk['options']) if a is not None and o > 1)
-                key = (i['issue'], i['date'], r['id'], r['name'])
-                t = tally.setdefault(key, [0.0, 0, 1.0]); t[0] += s * n; t[1] += n; t[2] *= chance
+                for r in i['recipients']:
+                    mk = r['marks'].get(m.name)
+                    if not mk:
+                        continue
+                    s, n = LM.score(seen, mk['used'], mk['options'])
+                    chance = prod(1 / o for a, o in zip(seen, mk['options']) if a is not None and o > 1)
+                    key = (i['issue'], i['date'], r['id'], r['name'])
+                    t = tally.setdefault(key, [0.0, 0, 1.0]); t[0] += s * n; t[1] += n; t[2] *= chance
     if not tally:
         print('nothing to compare'); return
     rows = sorted(tally.items(), key=lambda kv: -kv[1][0] / max(1, kv[1][1]))
